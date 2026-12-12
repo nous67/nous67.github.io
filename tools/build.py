@@ -179,6 +179,11 @@ def collect_posts() -> dict[str, list[Post]]:
                     print(f"  ! skipping {f.relative_to(ROOT)} — published_time "
                           f"{date!r} is not YYYY-MM-DD", file=sys.stderr)
                     continue
+                day = datetime.strptime(date, "%Y-%m-%d")
+                if day.weekday() != 5:
+                    print(f"  ~ {f.relative_to(ROOT)} is dated {date}, a "
+                          f"{day:%A}. Posts go out on Saturdays — typo?",
+                          file=sys.stderr)
                 posts.append(Post(f, url_path_for(f), html.unescape(title),
                                   html.unescape(_meta(src, "name", "description") or ""),
                                   date))
@@ -287,8 +292,9 @@ def build_post_lists(posts: dict[str, list[Post]], writes: dict[Path, str]) -> N
         if "BEGIN:posts" not in page:
             continue
         if not items:
-            # An honest empty section beats three struck-through fake rows.
-            body = '    <p class="empty">Nothing here yet.</p>'
+            # Empty means empty: George asked for no text on the site until he
+            # writes his own, and that includes a "Nothing here yet" line.
+            body = ''
         else:
             rows = []
             for e in items:
@@ -444,9 +450,10 @@ def check_shell() -> list[str]:
             problems.append(f"{rel}: side column comes before <main> in the source")
         if "BEGIN:topbar" not in raw:
             problems.append(f"{rel}: no topbar markers — it will stop updating")
-    if rails != [RAIL_PAGE]:
+    # None at all is allowed (About is empty for now); anywhere but About is not.
+    if rails not in ([], [RAIL_PAGE]):
         problems.append(f"the side column belongs to {RAIL_PAGE} only, found on: "
-                        + (", ".join(rails) or "no page"))
+                        + ", ".join(rails))
     return problems
 
 

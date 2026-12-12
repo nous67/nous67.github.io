@@ -1,125 +1,70 @@
-# georgehuo.com
+# nous67.github.io
 
-Plain HTML and CSS. No framework, no npm, no build dependency — one optional
-Python script, standard library only.
+George Huo's site. Plain HTML and CSS, no framework, no npm. One optional Python
+script (standard library only) that derives the things that are easy to forget.
+
+Right now it is deliberately bare: **About** is empty, and **Writing** is a weekly
+blog, posted on **Saturdays**.
 
 ```
-index.html               About: the bio, the links, the one image
-writing/index.html       the post list (generated — see below)
+index.html               About — empty for now
+writing/index.html       the post list (generated — do not edit between the markers)
 writing/*.html           the posts
 writing/_template.html   copy this to start a post
 style.css                the whole design
 theme.js                 light/dark toggle
-katex-go.js              renders LaTeX on posts that load KaTeX
+katex-go.js              renders LaTeX on posts
 tools/build.py           the anti-drift script
-.nojekyll                empty on purpose — see "Hosting"
+.nojekyll                empty on purpose (turns off GitHub's Jekyll step)
 ```
 
-## Putting it on GitHub Pages
+## Publishing a post
 
-This is already set up for **https://nous67.github.io/** — `SITE_URL` in
-`tools/build.py` is set and every derived link points there. What is left
-needs you signed in to GitHub.
+Every post is one file in `writing/`, dated a Saturday.
 
-**1. Push this folder.** From inside it — the folder that contains
-`index.html`, not its parent:
+1. Put the post file in `writing/` — either one Claude made for you (download it
+   from the chat, then `cp ~/Downloads/<name>.html writing/`), or your own:
+   `cp writing/_template.html writing/<name>.html` and fill it in.
+2. From this folder:
+   ```
+   python3 tools/build.py
+   git add -A && git commit -m "Post: <title>" && git push
+   ```
+3. About a minute later it is live, and listed on the Writing page.
 
-```
-git init -b main
-git add .
-git commit -m "First version"
-gh repo create nous67.github.io --public --source=. --push
-```
+`build.py` reads each post's `og:title`, `description` and
+`article:published_time` and writes the list on `writing/index.html` from them,
+newest first — so the list can never disagree with what is actually in the
+folder. A post with no title or date is **skipped with a warning** rather than
+listed with a guess, and a post dated on any day but **Saturday** gets a warning
+too (it still publishes; it is just almost always a typo).
 
-No `gh`? Create an empty public repo named exactly `nous67.github.io` on
-github.com (no README, no licence — it must be empty), then:
+**Maths:** posts render LaTeX — `$…$` inline, `$$…$$` on its own line — via
+KaTeX, pinned to an exact version with an integrity hash. A post with no maths
+can delete the three KaTeX tags and the `katex-go.js` script to skip the 300KB.
 
-```
-git remote add origin https://github.com/nous67/nous67.github.io.git
-git push -u origin main
-```
+## Updating anything else
 
-**2. Turn on Pages.** github.com → the repo → **Settings → Pages** →
-*Build and deployment* → Source **Deploy from a branch** → Branch **main**,
-folder **/ (root)** → **Save**.
-
-**3.** About a minute later it is live at https://nous67.github.io/.
-
-**Updating it** from then on: edit, run `python3 tools/build.py`, then
+Edit, then the same two lines:
 
 ```
-git add . && git commit -m "what changed" && git push
+python3 tools/build.py
+git add -A && git commit -m "what changed" && git push
 ```
 
-Pages redeploys on every push.
+`build.py` copies the nav from `index.html` into every page (rewriting links for
+pages one directory down), marks where you are, writes the canonical links,
+sitemap and the 404 page's links from `SITE_URL`, and refuses to finish on a
+broken internal link, a duplicate id, or a nav that differs between pages.
 
-### Things that would otherwise bite
+`SITE_URL` (top of `tools/build.py`) is `https://nous67.github.io`. Change it only
+if the address changes — e.g. a custom domain later: add a `CNAME` file containing
+the domain, point a DNS CNAME record at `nous67.github.io`, set it under the repo's
+Settings → Pages, then update `SITE_URL` and rebuild.
 
-- **`index.html` must be at the top of the repo.** If you push the folder's
-  parent, the site lands at `/site/` and the root is a 404.
-- **`.nojekyll`** turns off Jekyll, which Pages runs by default and which
-  ignores anything whose name starts with `_`. Nothing on the live site
-  depends on that today — the only such file is `_template.html`, which
-  should not be served anyway — but it keeps a future `_something` from
-  vanishing silently. Finder hides dotfiles; `git add .` does not, so it
-  goes up either way.
-- **Using a project repo instead** (any other name) puts the site under
-  `https://<username>.github.io/<repo>/`. That works too — every link between
-  pages is relative — but set `SITE_URL` to include `/<repo>`, or the 404
-  page's links will point at the wrong place.
-- **A custom domain later:** add a file named `CNAME` containing only the
-  domain, point a DNS `CNAME` record at `<username>.github.io`, enter the
-  domain under Settings → Pages, tick *Enforce HTTPS*, then change `SITE_URL`
-  and rebuild.
+## Not on the site right now
 
-## The build script
-
-```
-python3 tools/build.py          # rebuild the derived bits
-python3 tools/build.py --check  # verify only; exits 1 if stale or broken
-```
-
-It copies the top bar from `index.html` into every page, rewrites its links
-for pages one directory down, marks where you are, regenerates the post list
-from the post files, and writes the canonicals, sitemap, robots.txt and the
-404's links. It refuses to finish on a broken internal link, a duplicate id,
-a nav that resolves differently on one page, or the About column appearing
-anywhere but About.
-
-It also lists what is still a placeholder, so none of it goes live by
-accident.
-
-## Writing a post
-
-```
-cp writing/_template.html writing/some-slug.html
-```
-
-Fill in `<title>`, `og:title`, the `description` and
-`article:published_time` (YYYY-MM-DD, and real), write the post, run
-`build.py`. The list on `writing/index.html` is read off the post files
-themselves, so it cannot disagree with what is there. A post missing its
-title or date is skipped with a warning rather than listed with a guess.
-
-Posts can carry LaTeX — `$…$` inline, `$$…$$` on its own line — if they keep
-the three KaTeX tags and the `katex-go.js` script from the template. A post
-with no maths should delete them and not load 300KB for nothing.
-
-## Before it goes live
-
-`build.py` lists these on every run:
-
-- **Long Road Ahead** is still the two-sentence stand-in written for it.
-  Write it, then delete `data-stub` from its `<article>`.
-- `profile.svg` is a placeholder. Replace it with an image of your work —
-  any aspect ratio, it is deliberately not cropped — and put its real
-  `width`/`height` on the `<img>` so the page does not jump while it loads.
-- The Scholar link points at Google Scholar, not at your profile.
-- `cv.pdf` is a stub.
-
-## Parked
-
-Notes (with Algebraic Stacks and the LaTeX composer), Projects and Misc are
-in `../parked/`, outside this folder, so no way of uploading it can publish
-them. To bring one back: move it in here, add one `<a>` to the nav in
-`index.html`, run the build — it copies the nav everywhere else.
+Kept out of this folder, so no upload can publish them: a bio, the side image,
+the CV link, and the Notes, Projects and Misc pages. Long Road Ahead was taken
+down too — its text was a stand-in, not George's. All of it is in git history
+and in the `parked` folder that came with the zip.

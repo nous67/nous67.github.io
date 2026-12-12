@@ -371,11 +371,15 @@ h2 {
 
 /* ------------------------------------------------------------- a post */
 
+/* The blog's title and each post's title share one style: on the list page
+   "The Long Road" is the page's name, on a post the post's own title is. */
+.title,
 article h1 {
   font-size: 1.5rem; font-weight: 700;
   letter-spacing: -0.02em; line-height: 1.2;
   margin: 0 0 0.35rem; max-width: var(--measure);
 }
+.title { margin-bottom: 1.75rem; }
 article .when {
   font-family: var(--font-mono); font-size: 0.6875rem;
   letter-spacing: 0.08em; text-transform: uppercase;

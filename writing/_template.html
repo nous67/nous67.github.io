@@ -12,7 +12,9 @@
        <title>                        … "<Post title> — George Huo"
        og:title                       … the post title, on its own
        name="description"             … one sentence; it becomes the .say line
-       article:published_time         … YYYY-MM-DD, and it must be real
+       article:published_time         … YYYY-MM-DD, and a SATURDAY: posts go
+                                        out weekly on Saturdays. The build warns
+                                        about any other day.
 
      A file missing og:title or article:published_time is SKIPPED with a
      warning rather than guessed at, so a half-filled post never silently
@@ -82,14 +84,9 @@
       $$ \int_0^1 x^2 \, dx = \tfrac{1}{3} $$
     </article>
 
-    <a class="back" href="index.html">&larr; Writing</a>
+    <a class="back" href="index.html">&larr; The Long Road</a>
   </main>
 
-  <footer>
-    <span class="spacer">&copy; 2026 George Huo</span>
-    <a href="mailto:georgehuo98@gmail.com">Email</a>
-    <a href="https://github.com/nous67">GitHub</a>
-  </footer>
 
 </div>
 
