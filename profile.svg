@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Placeholder for an image of your work">
+  <!-- Stand-in for a figure from your own work. Theme-aware so it does not
+       glare on a dark page, and 4:3 rather than a portrait crop because a
+       plot or a render is rarely portrait and must never be cropped. The
+       real image replaces this at whatever aspect ratio it actually is. -->
+  <style>
+    .mat { fill: #ebe1cd } .fg { fill: #d9cfbe } .tx { fill: #8b8376 }
+    @media (prefers-color-scheme: dark) {
+      .mat { fill: #1d1a16 } .fg { fill: #2e2a24 } .tx { fill: #8a8071 }
+    }
+  </style>
+  <rect class="mat" width="400" height="300"/>
+  <path class="fg" d="M40 230 L110 150 L160 190 L230 90 L290 140 L360 60"
+        fill="none" stroke="#d9cfbe" stroke-width="10" stroke-linecap="round"
+        stroke-linejoin="round"/>
+  <circle class="fg" cx="110" cy="150" r="11"/>
+  <circle class="fg" cx="230" cy="90" r="11"/>
+  <circle class="fg" cx="360" cy="60" r="11"/>
+  <text class="tx" x="200" y="278" text-anchor="middle"
+        font-family="IBM Plex Mono, ui-monospace, monospace" font-size="15"
+        letter-spacing="1.5">YOUR WORK HERE</text>
+</svg>

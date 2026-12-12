@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ═══════════════════════════════════════════════════════════════════════
+     A POST. Copy this file to writing/<some-slug>.html and fill it in.
+
+     The build reads four things out of this head and puts them in the index
+     on writing/index.html, so they have to be right:
+
+       <title>                        … "<Post title> — George Huo"
+       og:title                       … the post title, on its own
+       name="description"             … one sentence; it becomes the .say line
+       article:published_time         … YYYY-MM-DD, and it must be real
+
+     A file missing og:title or article:published_time is SKIPPED with a
+     warning rather than guessed at, so a half-filled post never silently
+     shows up on the index with a wrong date.
+
+     This file itself is never listed: the build ignores _template.html.
+     Neither does GitHub Pages serve it — Jekyll skips anything beginning
+     with an underscore, and .nojekyll in the repo root keeps the rest safe.
+
+     KaTeX is loaded below so posts can carry maths, same delimiters as the
+     notes page: $…$ inline, $$…$$ on its own line. Delete those three tags
+     from a post that has none.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<title>Post title — George Huo</title>
+<meta name="description" content="One sentence. It shows up under the title on the index.">
+<meta name="author" content="George Huo">
+<meta name="theme-color" content="#f2eadb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)">
+<script>(function(){var d=document.documentElement;d.className+=' has-js';try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<!-- Left empty on purpose: build.py fills both in from SITE_URL and the
+     post's own file name. It only fills tags that exist, so deleting
+     these would quietly ship a post with no canonical address. -->
+<link rel="canonical" href="">
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+      integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
+      crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+        integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"
+        crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"
+        crossorigin="anonymous"></script>
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="George Huo">
+<meta property="og:title" content="Post title">
+<meta property="og:description" content="One sentence. It shows up under the title on the index.">
+<meta property="og:url" content="">
+<meta property="article:published_time" content="2026-01-01">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Post title">
+<meta name="twitter:description" content="One sentence. It shows up under the title on the index.">
+</head>
+<body>
+
+<div class="page">
+
+  <div class="topbar">
+  <!-- BEGIN:topbar -->
+  <!-- END:topbar -->
+  </div>
+
+  <main>
+    <article>
+      <h1>Post title</h1>
+      <p class="when"><time datetime="2026-01-01">1 January 2026</time></p>
+
+      <p>The post. Maths in $\alpha$ inline, or on its own line:</p>
+
+      $$ \int_0^1 x^2 \, dx = \tfrac{1}{3} $$
+    </article>
+
+    <a class="back" href="index.html">&larr; Writing</a>
+  </main>
+
+  <footer>
+    <span class="spacer">&copy; 2026 George Huo</span>
+    <a href="mailto:georgehuo98@gmail.com">Email</a>
+    <a href="https://github.com/nous67">GitHub</a>
+  </footer>
+
+</div>
+
+<script src="../theme.js" defer></script>
+<script src="../katex-go.js" defer></script>
+</body>
+</html>

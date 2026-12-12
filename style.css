@@ -1,0 +1,594 @@
+/* ---------------------------------------------------------------------------
+   georgehuo.com — one stylesheet, no build step, no dependencies.
+
+   Two references, and they are doing different jobs:
+
+   • aryansharma.com sets the REGISTER — a card, not a place. Text first, no
+     hero, one quiet accent, small on purpose. The thing worth copying there
+     is the restraint, not the framework. (Its ground is #faf7f2; this site
+     went several shades deeper — see --l-paper.)
+
+   • max.steinbergfour.com/other sets the SHAPE — a column beside the content
+     holding an image, the name and one line. That page is the AcademicPages
+     Jekyll theme rather than a bespoke design, so what is copied here is the
+     arrangement, not its stylesheet.
+
+   Every colour is defined exactly once in the source block below; the theme
+   blocks only *assign* them, so the two dark blocks can never drift apart.
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* Public Sans carries the page; IBM Plex Mono carries anything that behaves
+     like data — labels, dates, the link row. Neither is Inter, and the warm
+     ground is deliberately NOT paired with a serif display face, which is the
+     one combination this palette falls into by default. */
+  --font-body: "Public Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+               "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono",
+               Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* ── Light: warm paper ─────────────────────────────────────────────────
+     The neutrals are warm-biased all the way down, including the "black",
+     because a cool grey on eggshell reads as a mistake rather than a choice. */
+  --l-paper:   #f2eadb;   /* eggshell, not off-white */
+  --l-sunk:    #ebe1cd;   /* the image mat */
+  --l-ink:     #191712;   /* warm near-black, never #000 */
+  --l-ink-mid: #575146;
+  --l-ink-low: #686258;
+  --l-rule:    #e2d9c4;
+  --l-rule-hi: #8c7c62;   /* control edges: 3:1 against the SUNKEN mat, which is
+                             tighter than the paper — the composer's fields sit
+                             on the mat, not on the page */
+  --l-accent:  #2c5049;   /* deep pine. Cool against warm paper, and pointedly
+                             not the terracotta this palette invites. */
+  --l-accent-2:#e3ebe5;
+
+  /* ── Dark: the same room at night ──────────────────────────────────────
+     Warm dark, not navy — the light design is warm, so inverting it into a
+     cool one would read as a different site rather than the same one. */
+  --d-paper:   #14120f;
+  --d-sunk:    #1d1a16;
+  --d-ink:     #efe9df;
+  --d-ink-mid: #a89e8f;
+  --d-ink-low: #8d8373;
+  --d-rule:    #2e2a24;
+  --d-rule-hi: #716858;
+  --d-accent:  #8fc3ab;
+  --d-accent-2:#1e2a25;
+
+  --measure: 36rem;   /* reading column */
+  --rail:    12.5rem; /* the column beside it */
+  --gap:     3.5rem;  /* between the two */
+}
+
+:root,
+:root[data-theme="light"] {
+  --paper: var(--l-paper);   --sunk: var(--l-sunk);
+  --ink: var(--l-ink);       --ink-mid: var(--l-ink-mid);
+  --ink-low: var(--l-ink-low);
+  --rule: var(--l-rule);     --rule-hi: var(--l-rule-hi);
+  --accent: var(--l-accent); --accent-2: var(--l-accent-2);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: var(--d-paper);   --sunk: var(--d-sunk);
+    --ink: var(--d-ink);       --ink-mid: var(--d-ink-mid);
+    --ink-low: var(--d-ink-low);
+    --rule: var(--d-rule);     --rule-hi: var(--d-rule-hi);
+    --accent: var(--d-accent); --accent-2: var(--d-accent-2);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: var(--d-paper);   --sunk: var(--d-sunk);
+  --ink: var(--d-ink);       --ink-mid: var(--d-ink-mid);
+  --ink-low: var(--d-ink-low);
+  --rule: var(--d-rule);     --rule-hi: var(--d-rule-hi);
+  --accent: var(--d-accent); --accent-2: var(--d-accent-2);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 0 1.5rem 6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.62;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+/* Named, not numbered: a page needs one h1 for the same reason a document
+   needs a title, but this design shows the page's name in the nav instead.
+   Hidden from sight, present for a screen reader and for the outline. */
+.vh {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- the two columns
+
+   The words lead and the side column sits to their right: reading starts at
+   the top left, where reading starts, and the image is the thing you glance
+   at afterwards rather than the thing you must pass to reach the text.
+
+   Source order matches that — <main> before <aside> — so the visual order,
+   the DOM order and the tab order are the same thing. Doing it with
+   grid-column instead would put the side column first for a screen reader
+   and last for everyone else.
+
+   Only About has one. The other pages leave column two empty rather than
+   collapsing the grid, so the text keeps the same left edge and nothing
+   slides sideways as you move between pages. */
+
+.page {
+  max-width: calc(var(--measure) + var(--gap) + var(--rail));
+  margin: 0 auto;
+  padding-top: 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  gap: var(--gap);
+  align-items: start;
+}
+
+/* ------------------------------------------------------------- top bar
+
+   Five sections. The toggle rides at the bar's right end rather than floating
+   over the page in a fixed circle — a control anchored to a real row reads as
+   part of the page, and stops colliding with content on a short viewport.
+
+   No rule under the bar. The grid's row gap already separates it from the
+   columns, and the accent under the current item already says where you are;
+   a full-width hairline on top of both is a third thing doing one job, which
+   is what makes a page look drawn by a tool rather than set by hand. */
+
+.topbar {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: 1.5rem;
+  padding-bottom: 0.9rem;
+}
+.topbar nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.topbar nav a {
+  font-size: 0.9375rem;
+  color: var(--ink-mid);
+  text-decoration: none;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -0.35rem;
+}
+.topbar nav a:hover { color: var(--ink); }
+/* [aria-current], not [aria-current="page"]: a post marks its section with
+   "true", and should look like it is in Writing. */
+.topbar nav a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* ------------------------------------------------------------- side column
+
+   The image is a figure from the work, not a portrait, so it keeps its OWN
+   aspect ratio: no `aspect-ratio` and no `object-fit: cover` here. Cropping a
+   face to 4:5 is fine; cropping a plot cuts off an axis. The mat shows while
+   it loads and behind anything with transparency. */
+
+.rail { position: sticky; top: 2.5rem; }
+
+.rail figure { margin: 0 0 1.1rem; }
+.rail img {
+  display: block; width: 100%; height: auto;
+  background: var(--sunk);
+  border-radius: 2px;
+}
+.rail figcaption {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-low);
+  margin-top: 0.5rem;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+}
+
+.rail h1 a {
+  text-decoration: none;          /* it links home; it should not look like prose */
+  border-bottom: 1px solid transparent;
+}
+.rail h1 a:hover { border-bottom-color: var(--rule-hi); }
+.rail h1 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin: 0 0 0.2rem;
+}
+.rail .role {
+  font-size: 0.875rem;
+  color: var(--ink-mid);
+  margin: 0 0 1.1rem;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------- outbound links */
+
+.links {
+  list-style: none; margin: 1.75rem 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+  font-family: var(--font-mono); font-size: 0.8125rem;
+  max-width: var(--measure);
+}
+.links a {
+  text-decoration: none; color: var(--ink-mid);
+  border-bottom: 1px solid transparent; padding-bottom: 1px;
+}
+.links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ------------------------------------------------------------- content column */
+
+main { min-width: 0; }
+
+.lede {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  margin: 0 0 1.15rem;
+  max-width: var(--measure);
+}
+main p { margin: 0 0 1.15rem; max-width: var(--measure); }
+main p:last-child { margin-bottom: 0; }
+
+main a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-hi);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+main a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+h2 {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-low);
+  margin: 3.25rem 0 1.15rem;
+  display: flex; align-items: baseline; gap: 1rem;
+}
+
+.note {
+  font-size: 0.9375rem; color: var(--ink-mid);
+  max-width: var(--measure); margin: 0 0 1.5rem;
+}
+
+/* An honestly empty section. One plain sentence is a better thing to publish
+   than fake struck-through rows pretending to be content. */
+.empty {
+  font-size: 0.9375rem; color: var(--ink-low);
+  max-width: var(--measure); margin: 0;
+}
+
+/* ------------------------------------------------------------- entry rows */
+
+.rows { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.rows li {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 0.15rem 1.25rem; align-items: baseline;
+  padding: 0.7rem 0;
+}
+.rows li[hidden] { display: none; }
+.rows li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--rule); }
+.rows .what { font-size: 0.9375rem; font-weight: 500; min-width: 0; }
+.rows .what a { text-decoration-color: var(--rule); }
+.rows .who { font-weight: 400; color: var(--ink-mid); }
+.rows .mark {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--ink-low); white-space: nowrap; justify-self: end;
+}
+.rows .say {
+  grid-column: 1 / -1; margin: 0.2rem 0 0;
+  font-size: 0.875rem; color: var(--ink-mid); max-width: var(--measure);
+}
+
+.rows li.todo .what { text-decoration: line-through; text-decoration-thickness: 1px; }
+.rows li.todo, .rows li.todo .who, .rows li.todo .say { color: var(--ink-low); }
+.rows li.todo .mark::after { content: " · placeholder"; color: var(--accent); }
+
+/* ------------------------------------------------------------- jots
+
+   Misc. A label and a sentence, and nothing else. A <dl> because that is
+   literally what this is: a term and its description. */
+
+.jots {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 0.9rem 1.75rem;
+  margin: 0; max-width: var(--measure);
+}
+.jots dt { font-weight: 600; }
+.jots dd { margin: 0; color: var(--ink-mid); }
+.jots dd em { font-style: italic; color: var(--ink); }
+.jots .sub { list-style: none; margin: 0; padding: 0; }
+.jots .sub li + li { margin-top: 0.25rem; }
+.jots dd.todo { color: var(--ink-low); }
+.jots dd.todo::after { content: " · placeholder"; color: var(--accent); }
+
+/* ------------------------------------------------------------- notes
+
+   Each note has a title, because these are subjects — things to work on —
+   rather than passing thoughts. Newest first, so <ol reversed>, which is
+   what an ordered-newest-first list actually is.
+
+   No rules between them: the title and the date line are break enough, and
+   this page would read as a changelog with them. */
+
+.notes { list-style: none; margin: 0; padding: 0; max-width: var(--measure); }
+.notes > li + li { margin-top: 2.75rem; }
+.notes h2 {
+  /* Overrides the small mono section label: a note title is a title, not a
+     filing label, so it is set in the body face at reading size. */
+  display: block;
+  font-family: var(--font-body);
+  font-size: 1.0625rem; font-weight: 700;
+  letter-spacing: -0.01em; text-transform: none;
+  color: var(--ink);
+  margin: 0 0 0.15rem;
+}
+.notes time {
+  display: block;
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-low);
+  margin-bottom: 0.6rem;
+}
+.notes p { margin: 0 0 0.9rem; }
+.notes li > *:last-child { margin-bottom: 0; }
+
+/* ------------------------------------------------------------- maths
+
+   KaTeX renders $…$ and $$…$$ on the pages that load it. If it does not load
+   — offline, blocked, a CSP that allows no third-party script — the source
+   stays visible as text, which is still readable to anyone who reads LaTeX.
+   That is the whole fallback, and it is why nothing here is display:none. */
+
+.katex { font-size: 1.02em; }
+/* A long display equation scrolls inside its own box rather than widening
+   the page. Without this one line a single wide formula gives every page a
+   horizontal scrollbar. */
+.katex-display {
+  overflow-x: auto; overflow-y: hidden;
+  padding: 0.35rem 0; margin: 1.1rem 0;
+}
+/* Before KaTeX has run, and forever if it never does. */
+.tex-raw { font-family: var(--font-mono); font-size: 0.9em; }
+
+/* ------------------------------------------------------------- a post */
+
+article h1 {
+  font-size: 1.5rem; font-weight: 700;
+  letter-spacing: -0.02em; line-height: 1.2;
+  margin: 0 0 0.35rem; max-width: var(--measure);
+}
+article .when {
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-low); margin: 0 0 1.75rem;
+}
+article h2 { text-transform: none; letter-spacing: 0.01em; display: block;
+             font-family: var(--font-body); font-size: 1rem; font-weight: 700;
+             color: var(--ink); margin: 2.25rem 0 0.6rem; }
+.back {
+  display: inline-block; margin-top: 3rem;
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--ink-mid); text-decoration: none;
+}
+.back:hover { color: var(--accent); }
+
+/* ------------------------------------------------------------- the composer
+
+   Hidden unless the page is opened with ?edit — a visitor never sees it, and
+   you reach it from one bookmark. It is a drafting surface, not a CMS: a
+   static site has no server to save to, so what this does is keep drafts in
+   YOUR browser and hand you a finished notes.html to commit. Nothing here
+   pretends to publish. */
+
+.composer { display: none; }
+html.editing .composer {
+  display: block;
+  max-width: var(--measure);
+  margin: 0 0 2.75rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--sunk);
+  border: 1px solid var(--rule-hi);
+  border-radius: 4px;
+}
+.composer h2 { margin: 0 0 0.9rem; }
+.composer label {
+  display: block;
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-low); margin: 0 0 0.3rem;
+}
+.composer input, .composer textarea {
+  display: block; width: 100%;
+  font-family: inherit; font-size: 0.9375rem; line-height: 1.55;
+  color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule-hi); border-radius: 3px;
+  padding: 0.5rem 0.6rem; margin: 0 0 0.9rem;
+}
+.composer textarea { font-family: var(--font-mono); font-size: 0.8125rem;
+                     min-height: 7rem; resize: vertical; }
+.composer input:focus, .composer textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.composer .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.composer button {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule-hi); border-radius: 3px;
+  padding: 0.4em 0.9em; cursor: pointer;
+}
+.composer button:hover { border-color: var(--accent); color: var(--accent); }
+.composer .said {
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  color: var(--ink-low); margin-left: auto;
+}
+.composer .hint {
+  font-size: 0.8125rem; color: var(--ink-mid);
+  margin: 0 0 1rem;
+}
+.composer .preview {
+  border-top: 1px solid var(--rule-hi);
+  margin-top: 1.1rem; padding-top: 0.9rem;
+  min-height: 2rem;
+}
+/* Drafts are marked so you can tell at a glance what is only in your browser
+   and what is actually in the file. */
+.notes li.draft { position: relative; }
+.notes li.draft h2::after {
+  content: " draft"; font-family: var(--font-mono); font-size: 0.5625rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--accent); vertical-align: 0.35em; margin-left: 0.4rem;
+}
+html.editing .notes li .drop {
+  font-family: var(--font-mono); font-size: 0.625rem;
+  color: var(--ink-low); background: none; border: 0;
+  cursor: pointer; padding: 0; margin-left: 0.5rem;
+}
+.notes li .drop { display: none; }
+html.editing .notes li.draft .drop { display: inline; }
+html.editing .notes li .drop:hover { color: var(--accent); }
+
+/* ------------------------------------------------------------- theme toggle */
+
+.toggle { display: none; }
+html.has-js .toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: auto;
+  width: 2rem; height: 2rem; padding: 0;
+  color: var(--ink-low); background: var(--paper);
+  /* --rule-hi, not --rule. This is a CONTROL boundary, which WCAG 1.4.11
+     holds to 3:1; --rule is 1.2:1 and is only legal on the hairlines between
+     blocks, which are decoration and exempt. Raising --rule itself would
+     clear the check and wreck the page — every separator would go brown. */
+  border: 1px solid var(--rule-hi); border-radius: 50%;
+  cursor: pointer; -webkit-appearance: none; appearance: none;
+  flex: none;
+}
+.toggle:hover { color: var(--accent); border-color: var(--accent); }
+.toggle svg { width: 0.9375rem; height: 0.9375rem; display: block; }
+
+.toggle .sun { display: none; }
+.toggle .moon { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .toggle .sun { display: block; }
+  :root:not([data-theme="light"]) .toggle .moon { display: none; }
+}
+:root[data-theme="dark"] .toggle .sun { display: block; }
+:root[data-theme="dark"] .toggle .moon { display: none; }
+:root[data-theme="light"] .toggle .sun { display: none; }
+:root[data-theme="light"] .toggle .moon { display: block; }
+
+/* ------------------------------------------------------------- footer */
+
+footer {
+  grid-column: 1;   /* under the words, not under the image */
+  margin-top: 5.5rem;
+  font-family: var(--font-mono); font-size: 0.6875rem;
+  color: var(--ink-low);
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem;
+  max-width: var(--measure);
+}
+footer .spacer { margin-right: auto; }
+footer a { color: var(--ink-mid); text-decoration: none; }
+footer a:hover { color: var(--accent); }
+
+::selection { background: var(--accent-2); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+/* ------------------------------------------------------------- narrow */
+
+/* 40–52rem: a side panel, a half-screen window, a small laptop.
+
+   Keep the two columns and shrink the side one rather than dropping it.
+   Stacking at this width is what pushes the image below the entire bio,
+   which is a strange place for it while there is still room beside the text
+   — and it is the width a preview panel actually opens at, so it is the case
+   that gets seen most and used to be tested least. */
+@media (max-width: 52rem) and (min-width: 40.0625rem) {
+  :root { --rail: 8.5rem; --gap: 2rem; }
+  .page { padding-top: 2.5rem; }
+  .topbar { gap: 1.25rem; }
+  .topbar nav { gap: 0.4rem 1.25rem; }
+  .rail h1 { font-size: 1rem; }
+  .rail .role { font-size: 0.8125rem; }
+}
+
+/* Under 40rem: one column. */
+@media (max-width: 40rem) {
+  body { padding: 0 1.25rem 4rem; }
+  .page {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    padding-top: 2.5rem;
+    max-width: var(--measure);
+  }
+  /* Five items will not hold one line on a phone, so the nav is allowed to
+     wrap onto two — but the toggle must stay on the first, beside the first
+     row of links, not stranded on a line of its own. */
+  .topbar { grid-row: 1; gap: 1rem; align-items: flex-start; }
+  .topbar nav { gap: 0.3rem 1.1rem; font-size: 0.9375rem; }
+  html.has-js .toggle { align-self: flex-start; }
+
+  /* The one place the visual order and the source order differ, on purpose.
+     A name at the bottom of a personal site reads as a footer, so on a phone
+     the byline goes above the text. The cost is one tab stop out of sequence
+     — the column holds a single link, the name, which the top bar already
+     offers as "About" — and it is paid only here, where there is no left and
+     right for the two orders to disagree about.
+
+     Laid out as a strip rather than a stack: a full-width image would push
+     the first line of the bio off a phone screen entirely. */
+  .rail {
+    grid-row: 2; position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    column-gap: 1rem;
+  }
+  /* Only About carries an image, so only About gets the second column —
+     otherwise the other pages inherit an indent with nothing in it. The name
+     and the role stack beside it rather than sitting next to each other: as
+     siblings in one row they compete for the same width and "George Huo"
+     breaks across two lines on a narrow phone. */
+  .rail:has(figure) { grid-template-columns: 5.5rem minmax(0, 1fr); }
+  .rail:has(figure) figure { grid-column: 1; grid-row: 1 / span 2; }
+  .rail:has(figure) h1    { grid-column: 2; grid-row: 1; align-self: end; }
+  .rail:has(figure) .role { grid-column: 2; grid-row: 2; align-self: start; }
+  .rail figure { margin: 0; }
+  .rail figcaption { display: none; }   /* no room, and it is the least of it */
+  .rail h1 { margin: 0 0 0.15rem; }
+  .rail .role { margin: 0; }
+
+  main   { grid-row: 3; }
+  footer { grid-row: 4; margin-top: 4rem; }
+  h2 { margin-top: 2.75rem; }
+  .notes > li + li { margin-top: 2.25rem; }
+  .notes h2 { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  .toggle, .composer { display: none; }
+  body { background: #fff; color: #000; }
+  .page { display: block; }
+  .rail { margin-bottom: 2rem; }
+}
