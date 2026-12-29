@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nous67.github.io/sitemap.xml
+Sitemap: https://huogeorge.com/sitemap.xml

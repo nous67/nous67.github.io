@@ -1,4 +1,4 @@
-# nous67.github.io
+# huogeorge.com
 
 George Huo's site. Plain HTML and CSS, no framework, no npm. One optional Python
 script (standard library only) that derives the things that are easy to forget.
@@ -12,7 +12,6 @@ writing/index.html       the post list (generated — do not edit between the ma
 writing/*.html           the posts
 writing/_template.html   copy this to start a post
 style.css                the whole design
-theme.js                 light/dark toggle
 katex-go.js              renders LaTeX on posts
 tools/build.py           the anti-drift script
 .nojekyll                empty on purpose (turns off GitHub's Jekyll step)
@@ -52,15 +51,8 @@ python3 tools/build.py
 git add -A && git commit -m "what changed" && git push
 ```
 
-`build.py` copies the nav from `index.html` into every page (rewriting links for
-pages one directory down), marks where you are, writes the canonical links,
-sitemap and the 404 page's links from `SITE_URL`, and refuses to finish on a
-broken internal link, a duplicate id, or a nav that differs between pages.
-
-`SITE_URL` (top of `tools/build.py`) is `https://nous67.github.io`. Change it only
-if the address changes — e.g. a custom domain later: add a `CNAME` file containing
-the domain, point a DNS CNAME record at `nous67.github.io`, set it under the repo's
-Settings → Pages, then update `SITE_URL` and rebuild.
+The address lives in `SITE_URL`, at the top of `tools/build.py`. Keep the `CNAME`
+file: it points GitHub Pages at huogeorge.com.
 
 ## Not on the site right now
 
